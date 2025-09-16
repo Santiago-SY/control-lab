@@ -1,0 +1,79 @@
+# k8s/60-prometheusrule-slo.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: control-lab-slo
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+  - name: control-lab.recording
+    rules:
+    # Disponibilidad (promedio) por target
+    - record: synthetic:availability:ratio_5m
+      expr: avg_over_time(synthetic_availability{target!=""}[5m])
+    - record: synthetic:availability:ratio_30m
+      expr: avg_over_time(synthetic_availability{target!=""}[30m])
+
+    # Error-rate = 1 - availability
+    - record: synthetic:error_rate:ratio_5m
+      expr: 1 - synthetic:availability:ratio_5m
+    - record: synthetic:error_rate:ratio_30m
+      expr: 1 - synthetic:availability:ratio_30m
+
+    # Latencias p95/p99 por target (usar en paneles/alertas)
+    - record: synthetic:latency:p95_5m_seconds
+      expr: |
+        histogram_quantile(
+          0.95,
+          sum by (le, target) (rate(synthetic_latency_seconds_bucket{target!=""}[5m]))
+        )
+    - record: synthetic:latency:p99_5m_seconds
+      expr: |
+        histogram_quantile(
+          0.99,
+          sum by (le, target) (rate(synthetic_latency_seconds_bucket{target!=""}[5m]))
+        )
+
+  - name: control-lab.alerts
+    rules:
+    # SLO de disponibilidad por target (ventana corta)
+    - alert: SLOAvailabilityBelowTargetShort
+      expr: synthetic:availability:ratio_5m{target!=""} < 0.95
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "SLO disponibilidad < 95% (5m) en {{ $labels.target }}"
+        description: "Promedio 5m={{ $value | humanizePercentage }} por debajo del SLO (95%)."
+
+    # SLO de disponibilidad por target (ventana un poco más larga)
+    - alert: SLOAvailabilityBelowTargetLong
+      expr: synthetic:availability:ratio_30m{target!=""} < 0.95
+      for: 15m
+      labels:
+        severity: warning
+      annotations:
+        summary: "SLO disponibilidad < 95% (30m) en {{ $labels.target }}"
+        description: "Promedio 30m por debajo del SLO (95%)."
+
+    # Latencia p95 alta (ajustá el umbral a tu gusto)
+    - alert: HighLatencyP95
+      expr: synthetic:latency:p95_5m_seconds{target!=""} > 0.5
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Latencia p95 alta en {{ $labels.target }}"
+        description: "p95(5m)={{ $value | humanizeDuration }} supera 500 ms."
+
+    # Latencia p99 muy alta (umbral más exigente)
+    - alert: HighLatencyP99
+      expr: synthetic:latency:p99_5m_seconds{target!=""} > 0.8
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Latencia p99 MUY alta en {{ $labels.target }}"
+        description: "p99(5m)={{ $value | humanizeDuration }} supera 800 ms."

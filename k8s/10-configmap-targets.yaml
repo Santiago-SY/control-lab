@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: control-lab-targets
+  namespace: control-lab
+  labels:
+    app: control-lab-runner
+data:
+  targets.yaml: |
+    targets:
+      - name: google
+        url: https://www.google.com
+      - name: p1doks
+        url: https://p1doks.com
+      - name: httpstat500
+        url: https://httpstat.us/500
+      - name: slow2s
+        url: https://httpstat.us/200?sleep=900

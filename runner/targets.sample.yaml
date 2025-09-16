@@ -1,0 +1,7 @@
+targets:
+  - name: google
+    url: https://www.google.com
+  - name: p1doks
+    url: https://p1doks.com
+  - name: httpstat500
+    url: https://httpstat.us/500

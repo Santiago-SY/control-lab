@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: control-lab-runner
+  namespace: control-lab
+  labels: { app: control-lab-runner }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: control-lab-runner }
+  template:
+    metadata:
+      labels: { app: control-lab-runner }
+    spec:
+      containers:
+        - name: runner
+          image: control-lab-runner:0.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCRAPE_INTERVAL
+              value: "15"
+            - name: TARGETS_FILE
+              value: "/etc/targets/targets.yaml"
+            - name: PORT
+              value: "8000"
+          ports:
+            - name: metrics
+              containerPort: 8000
+          volumeMounts:
+            - name: targets
+              mountPath: /etc/targets
+      volumes:
+        - name: targets
+          configMap:
+            name: control-lab-targets
+            items:
+              - key: targets.yaml
+                path: targets.yaml

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: control-lab-runner-metrics
+  namespace: control-lab
+  labels: { app: control-lab-runner }
+spec:
+  selector: { app: control-lab-runner }
+  ports:
+    - name: http
+      port: 8000
+      targetPort: metrics

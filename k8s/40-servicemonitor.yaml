@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: control-lab-runner
+  namespace: control-lab
+  labels:
+    team: platform
+spec:
+  selector:
+    matchLabels:
+      app: control-lab-runner
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

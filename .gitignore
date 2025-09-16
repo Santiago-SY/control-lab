@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.pid
+
+# VSCode / JetBrains
+.vscode/
+.idea/
+
+# Notebooks / caches
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Logs y temporales locales
+*.log
+/tmp/
